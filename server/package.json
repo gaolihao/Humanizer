@@ -8,6 +8,7 @@
     "test": "node --test tests/services/*.test.js tests/integration/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/** --test-coverage-exclude=tests/** tests/services/*.test.js tests/integration/*.test.js",
     "start": "node src/server.js",
+    "record-demo": "node scripts/record-demo.mjs",
     "dev": "nodemon src/server.js"
   },
   "keywords": [],

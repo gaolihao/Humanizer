@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { DEMO_MODE, demoTurn } from '../demo/demoTurn';
 
 const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -44,12 +45,29 @@ function mapPayload(data) {
   };
 }
 
+function toTurn(data) {
+  return {
+    sessionId: data.sessionId,
+    status: data.status,
+    stepCompleted: data.stepCompleted,
+    nextStep: data.nextStep,
+    message: data.message,
+    confirmOptions: data.confirmOptions ?? [],
+    partial: mapPayload(data.partial),
+    analysis: mapPayload(data.analysis),
+  };
+}
+
 export const humanizeTurn = createAsyncThunk(
   'detection/turn',
   async (
     { action, sessionId, text, flagThresholdPercent },
     { rejectWithValue },
   ) => {
+    if (DEMO_MODE) {
+      return toTurn(await demoTurn(action));
+    }
+
     let response;
     try {
       response = await fetch(`${API_BASE}/humanize/turn`, {
@@ -76,17 +94,7 @@ export const humanizeTurn = createAsyncThunk(
       });
     }
 
-    const data = await response.json();
-    return {
-      sessionId: data.sessionId,
-      status: data.status,
-      stepCompleted: data.stepCompleted,
-      nextStep: data.nextStep,
-      message: data.message,
-      confirmOptions: data.confirmOptions ?? [],
-      partial: mapPayload(data.partial),
-      analysis: mapPayload(data.analysis),
-    };
+    return toTurn(await response.json());
   },
 );
 

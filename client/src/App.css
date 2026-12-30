@@ -518,3 +518,17 @@
   color: #b91c1c;
   font-weight: 600;
 }
+
+.demo-notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 0.875rem;
+}
+
+.demo-notice a {
+  color: inherit;
+}

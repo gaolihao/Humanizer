@@ -4,6 +4,20 @@ A full-stack app that turns AI-sounding text into a more natural draft. The UI w
 
 The detection model (`models/tfidf_ovr_logreg/pipeline.joblib`) comes from [AI-Detector-ML](https://github.com/gaolihao/AI-Detector-ML) by [gaolihao](https://github.com/gaolihao).
 
+## Demo
+
+**[Open the live demo](https://gaolihao.github.io/Humanizer/)** (free, no sign-in). It runs one sample text. The rewrites are prepared examples, not live AI output; the scores are real results recorded from this project's TF-IDF detector.
+
+To run the demo locally:
+
+```bash
+cd client
+npm install
+npx vite --mode demo
+```
+
+`npm run record-demo` in `server/` records the responses again after a change. GitHub Actions publishes the demo when `client/` changes on `main`.
+
 ## Architecture
 
 ```
