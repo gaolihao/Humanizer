@@ -1,6 +1,7 @@
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
-scikit-learn
+# Must match the version that saved models/tfidf_ovr_logreg/pipeline.joblib
+scikit-learn==1.8.0
 joblib
 pandas
 python-dotenv>=1.0.0

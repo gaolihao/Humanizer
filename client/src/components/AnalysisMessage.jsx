@@ -1,3 +1,4 @@
+import CopyButton from './CopyButton';
 import Gauge from './Gauge';
 
 export default function AnalysisMessage({
@@ -74,6 +75,7 @@ export default function AnalysisMessage({
             <h3>
               Humanized
               {hasRewrittenOverall ? ` · ${data.rewrittenAiScore}%` : ''}
+              <CopyButton text={data.rewrittenText} />
             </h3>
             <pre className="rewrite-text">
               {data.rewrittenText ?? data.originalText ?? '—'}

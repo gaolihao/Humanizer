@@ -8,14 +8,7 @@ class HumanizeController {
             const analysis = await humanizeService.analyze(text, options);
             res.status(200).json(analysis);
         } catch (err) {
-            console.error('Humanize analyze failed:', err.message);
-            const status = err.statusCode === 400 ? 400 : 503;
-            res.status(status).json({
-                error:
-                    status === 400
-                        ? err.message
-                        : 'Detection service unavailable',
-            });
+            sendError(res, err);
         }
     };
 
@@ -29,19 +22,22 @@ class HumanizeController {
             });
             res.status(200).json(result);
         } catch (err) {
-            console.error('Humanize turn failed:', err.message);
-            const status = err.statusCode || 503;
-            res.status(status).json({
-                error:
-                    status === 503
-                        ? 'Detection service unavailable'
-                        : err.message,
-            });
+            sendError(res, err);
         }
     };
 }
 
-function normalizeOptions(options = {}) {
+function sendError(res, err) {
+    if (err.statusCode) {
+        res.status(err.statusCode).json({ error: err.message });
+        return;
+    }
+    console.error('Humanize failed:', err);
+    res.status(503).json({ error: 'Detection service unavailable' });
+}
+
+function normalizeOptions(value) {
+    const options = value ?? {};
     const normalized = {};
     if (typeof options.flagThreshold === 'number') {
         normalized.flagThreshold = options.flagThreshold;

@@ -4,13 +4,7 @@ A full-stack app that turns AI-sounding text into a more natural draft. The UI w
 
 The detection model (`models/tfidf_ovr_logreg/pipeline.joblib`) comes from [AI-Detector-ML](https://github.com/gaolihao/AI-Detector-ML) by [gaolihao](https://github.com/gaolihao).
 
-## Live deployment
-
-| Service | URL |
-|---------|-----|
-| Frontend | [https://ai-text-detector-client.onrender.com](https://ai-text-detector-client.onrender.com) |
-| API | [https://ai-text-detector-server.onrender.com](https://ai-text-detector-server.onrender.com) |
-| Model service | [https://ai-text-detector-4xxg.onrender.com](https://ai-text-detector-4xxg.onrender.com) |
+## Architecture
 
 ```
 client (React chat UI)
@@ -28,7 +22,7 @@ model-service (FastAPI)
 ## Project structure
 
 ```
-AIDetectorProject/
+Humanizer/
 ├── client/                 # React frontend
 │   └── src/
 │       ├── components/     # UI (chat analysis bubble, Gauge, etc.)
@@ -62,7 +56,9 @@ HF_DETECTOR_MODEL=Hello-SimpleAI/chatgpt-detector-roberta
 DETECTOR_BACKEND=auto
 ```
 
-With `HF_TOKEN`, sentence scoring uses Hugging Face Inference. Without it, the service falls back to the local TF-IDF detector per sentence.
+With `HF_TOKEN`, scoring uses Hugging Face Inference. Without it, or if a Hugging Face call fails, the local TF-IDF detector scores the whole request, because scores from two detectors can't be compared.
+
+`scikit-learn` is pinned to the version that saved the model.
 
 ### 2. API server (port 3000)
 
@@ -145,6 +141,15 @@ Response after start (scoring already done):
 
 Completed analysis includes `rewrittenText`, optional `rewrittenOverallScore`, and per-section rewrite fields.
 
+Limits:
+
+- Text can be up to 20,000 characters. The first 100 sentences are scored.
+- Up to 12 flagged sentences are rewritten per run, highest scores first. The result says when a limit was reached.
+- Sessions expire after 30 minutes.
+- Each visitor can send 30 requests a minute (`RATE_LIMIT_PER_MINUTE`). Behind a proxy such as Render, set `TRUST_PROXY=1` so the limit applies per visitor.
+
+If one rewrite fails, the others are kept and the original sentence stays in place.
+
 ### `POST /humanize/analyze`
 
 One-shot helper that auto-confirms every step (useful for scripts/tests). Same final payload as a completed turn session.
@@ -176,13 +181,21 @@ cd server
 npm test
 ```
 
+Model service tests cover sentence splitting and scoring:
+
+```bash
+cd model-service
+pip install -r requirements-dev.txt
+pytest
+```
+
 Coverage report (used in CI):
 
 ```bash
 npm run test:coverage
 ```
 
-GitHub Actions runs `npm run test:coverage` on push and pull request (see `.github/workflows/test.yml`).
+GitHub Actions runs the server tests, the client lint and build, and the model service tests on push and pull request (see `.github/workflows/test.yml`).
 
 ## Train the TF-IDF model (optional)
 
@@ -211,7 +224,7 @@ npm run storybook
 - **Frontend:** React, Vite, Redux Toolkit, react-redux
 - **API:** Express, CORS, Supertest
 - **Model:** scikit-learn (TF-IDF + OneVsRest Logistic Regression), FastAPI, uvicorn — model from [AI-Detector-ML](https://github.com/gaolihao/AI-Detector-ML)
-- **CI:** GitHub Actions (server tests + coverage)
+- **CI:** GitHub Actions (server, client and model service)
 
 ---
 

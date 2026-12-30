@@ -10,6 +10,8 @@ Educators, publishers, and professionals who value authenticity need clearer sig
 
 This sample includes multiple paragraphs so the humanizer can target AI-sounding sections and rewrite them to sound more natural.`;
 
+const MAX_TEXT_CHARS = 20000;
+
 const WELCOME = {
   id: 'welcome',
   role: 'assistant',
@@ -168,9 +170,7 @@ function App() {
     } catch (err) {
       appendAssistantTurn(null, {
         error:
-          typeof err === 'string'
-            ? err
-            : 'Humanize request failed. Is the API running?',
+          err?.message ?? 'Humanize request failed. Please try again.',
       });
       return null;
     }
@@ -178,7 +178,7 @@ function App() {
 
   const startAnalysis = async (content) => {
     const trimmed = content.trim();
-    if (!trimmed || isBusy) return;
+    if (!trimmed || isBusy || trimmed.length > MAX_TEXT_CHARS) return;
     if (awaitingConfirm) return;
 
     setText('');
@@ -215,9 +215,7 @@ function App() {
     } catch (err) {
       appendAssistantTurn(null, {
         error:
-          typeof err === 'string'
-            ? err
-            : 'Humanize request failed. Is the API running?',
+          err?.message ?? 'Humanize request failed. Please try again.',
       });
     }
   };
@@ -242,6 +240,8 @@ function App() {
       startAnalysis(text);
     }
   };
+
+  const tooLong = text.trim().length > MAX_TEXT_CHARS;
 
   const latestConfirmId = [...messages]
     .reverse()
@@ -377,10 +377,19 @@ function App() {
               >
                 Try sample
               </button>
+              {text && (
+                <span
+                  className={tooLong ? 'char-count char-count-over' : 'char-count'}
+                  role={tooLong ? 'alert' : undefined}
+                >
+                  {text.trim().length.toLocaleString('en-US')} /{' '}
+                  {MAX_TEXT_CHARS.toLocaleString('en-US')}
+                </span>
+              )}
               <button
                 type="submit"
                 className="btn btn-primary"
-                disabled={!text.trim() || isBusy || awaitingConfirm}
+                disabled={!text.trim() || tooLong || isBusy || awaitingConfirm}
               >
                 {isBusy ? 'Working…' : 'Send'}
               </button>

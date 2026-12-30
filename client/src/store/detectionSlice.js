@@ -50,20 +50,30 @@ export const humanizeTurn = createAsyncThunk(
     { action, sessionId, text, flagThresholdPercent },
     { rejectWithValue },
   ) => {
-    const response = await fetch(`${API_BASE}/humanize/turn`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action,
-        sessionId: sessionId ?? null,
-        text,
-        options: { flagThresholdPercent },
-      }),
-    });
+    let response;
+    try {
+      response = await fetch(`${API_BASE}/humanize/turn`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          sessionId: sessionId ?? null,
+          text,
+          options: { flagThresholdPercent },
+        }),
+      });
+    } catch {
+      return rejectWithValue({
+        message: 'Can’t reach the server. It may still be starting; please try again in a minute.',
+      });
+    }
 
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      return rejectWithValue(body.error ?? 'Humanize request failed');
+      return rejectWithValue({
+        message: body.error ?? 'Humanize request failed',
+        expired: response.status === 404,
+      });
     }
 
     const data = await response.json();
@@ -119,7 +129,12 @@ const detectionSlice = createSlice({
       })
       .addCase(humanizeTurn.rejected, (state, action) => {
         state.status = 'failed';
-        state.error = action.payload ?? action.error.message;
+        state.error = action.payload?.message ?? action.error.message;
+        // An expired session can't be confirmed or cancelled, so free the composer.
+        if (action.payload?.expired) {
+          state.sessionId = null;
+          state.pending = null;
+        }
       });
   },
 });

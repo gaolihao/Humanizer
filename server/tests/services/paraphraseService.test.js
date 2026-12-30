@@ -77,6 +77,28 @@ describe('paraphraseService', () => {
         assert.equal(result, 'Human sounding text.');
     });
 
+    it('isEnabled is false when the chosen provider has no key', () => {
+        process.env.OPENAI_API_KEY = 'openai-key';
+        process.env.PARAPHRASE_PROVIDER = 'gemini';
+        assert.equal(paraphraseService.isEnabled(), false);
+    });
+
+    it('retries when the provider is briefly busy, but not on a bad key', async () => {
+        process.env.OPENAI_API_KEY = 'openai-key';
+        const replies = [{ ok: false, status: 429 }, { ok: true }];
+        const fetchMock = mock.method(globalThis, 'fetch', async () => ({
+            ...replies.shift(),
+            text: async () => '',
+            json: async () => ({ choices: [{ message: { content: 'Done.' } }] }),
+        }));
+        assert.equal(await paraphraseService.humanize('Hello.'), 'Done.');
+        assert.equal(fetchMock.mock.callCount(), 2);
+
+        replies.push({ ok: false, status: 401 });
+        await assert.rejects(() => paraphraseService.humanize('Hello.'), /401/);
+        assert.equal(fetchMock.mock.callCount(), 3);
+    });
+
     it('paraphrase returns OpenAI model content', async () => {
         process.env.OPENAI_API_KEY = 'openai-key';
         mock.method(globalThis, 'fetch', async () => ({

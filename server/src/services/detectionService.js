@@ -1,10 +1,12 @@
 const MODEL_SERVICE_URL = process.env.MODEL_SERVICE_URL || 'http://localhost:8000';
+const TIMEOUT_MS = 60_000;
 
 async function detect(text) {
     const response = await fetch(`${MODEL_SERVICE_URL}/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
     if (!response.ok) {
@@ -12,7 +14,9 @@ async function detect(text) {
     }
 
     const data = await response.json();
-    return { score: data.score };
+    return data.backend
+        ? { score: data.score, backend: data.backend }
+        : { score: data.score };
 }
 
 /**
@@ -23,6 +27,7 @@ async function detectSentences(text) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
     if (!response.ok) {
@@ -33,6 +38,7 @@ async function detectSentences(text) {
     return {
         overallScore: data.overallScore,
         backend: data.backend ?? null,
+        unscoredSentences: data.unscoredSentences ?? 0,
         sentences: (data.sentences ?? []).map((sentence) => ({
             id: sentence.id,
             text: sentence.text,

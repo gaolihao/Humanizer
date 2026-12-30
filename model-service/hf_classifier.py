@@ -1,16 +1,26 @@
-"""AI-vs-human scoring via Hugging Face Inference API, with TF-IDF fallback."""
+"""AI-vs-human scoring via Hugging Face Inference API, with TF-IDF fallback.
+
+The two detectors use different scales, so one request is always scored by one
+detector. If any Hugging Face call fails, the whole request is scored by TF-IDF.
+"""
 
 from __future__ import annotations
 
 import logging
 import os
+from concurrent.futures import ThreadPoolExecutor
 from typing import Literal
 
-from detector import predict as tfidf_predict
+from predict_tfidf_logreg import predict_proba_batch
+from sentence_split import split_sentences
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_HF_MODEL = "Hello-SimpleAI/chatgpt-detector-roberta"
+HF_WORKERS = 8
+HF_TIMEOUT_SECONDS = 20
+# RoBERTa reads at most 512 tokens, so longer text is scored in pieces.
+HF_MAX_CHARS = 1500
 
 _backend: Literal["hf", "tfidf"] | None = None
 _hf_client = None
@@ -31,7 +41,7 @@ def _ai_score_from_hf_labels(results: list[dict]) -> float:
         for item in results
     }
 
-    for ai_label in ("fake", "ai", "gpt", "generated", "label_1", "1"):
+    for ai_label in ("fake", "ai", "gpt", "chatgpt", "generated", "label_1", "1"):
         if ai_label in by_label:
             return by_label[ai_label]
 
@@ -67,7 +77,7 @@ def init_classifier() -> str:
         try:
             from huggingface_hub import InferenceClient
 
-            _hf_client = InferenceClient(token=token)
+            _hf_client = InferenceClient(token=token, timeout=HF_TIMEOUT_SECONDS)
             # Warmup / validate with a tiny request is optional; defer to first call.
             _backend = "hf"
             logger.info(
@@ -92,22 +102,57 @@ def get_backend() -> str:
     return _backend
 
 
-def predict_ai_score(text: str) -> float:
-    if not (text or "").strip():
-        return 0.0
-
-    backend = get_backend()
-    if backend == "hf" and _hf_client is not None:
+def score_texts(texts: list[str]) -> tuple[list[float], str]:
+    """Score every text with the same detector. Returns (scores, detector name)."""
+    if get_backend() == "hf" and _hf_client is not None:
         try:
-            results = _hf_client.text_classification(
-                text,
-                model=_hf_model,
-            )
-            # huggingface_hub may return list[dict] or nested structures
-            if results and isinstance(results[0], list):
-                results = results[0]
-            return max(0.0, min(1.0, _ai_score_from_hf_labels(list(results))))
+            return _hf_scores(texts), "hf"
         except Exception as exc:  # noqa: BLE001
-            logger.warning("HF scoring failed (%s); using tfidf for this text", exc)
+            logger.warning("HF scoring failed (%s); using tfidf for this request", exc)
+    return _tfidf_scores(texts), "tfidf"
 
-    return float(tfidf_predict(text))
+
+def _tfidf_scores(texts: list[str]) -> list[float]:
+    filled = [text for text in texts if text.strip()]
+    scores = iter(predict_proba_batch(filled))
+    return [next(scores).probability_ai if text.strip() else 0.0 for text in texts]
+
+
+def _hf_scores(texts: list[str]) -> list[float]:
+    chunks = [_chunks(text) for text in texts]
+    # Each distinct chunk is sent once, however many texts contain it.
+    unique = list(dict.fromkeys(chunk for group in chunks for chunk in group))
+    with ThreadPoolExecutor(max_workers=HF_WORKERS) as pool:
+        by_chunk = dict(zip(unique, pool.map(_hf_score, unique)))
+    return [
+        sum(by_chunk[c] * len(c) for c in group) / sum(map(len, group)) if group else 0.0
+        for group in chunks
+    ]
+
+
+def _hf_score(text: str) -> float:
+    results = _hf_client.text_classification(text, model=_hf_model)
+    # huggingface_hub may return list[dict] or nested structures
+    if results and isinstance(results[0], list):
+        results = results[0]
+    if not results:
+        raise ValueError("empty response")
+    return max(0.0, min(1.0, _ai_score_from_hf_labels(list(results))))
+
+
+def _chunks(text: str) -> list[str]:
+    """Group sentences into pieces that fit the Hugging Face model."""
+    if len(text) <= HF_MAX_CHARS:
+        return [text] if text.strip() else []
+    pieces = [
+        span.text[i : i + HF_MAX_CHARS]
+        for span in split_sentences(text)
+        for i in range(0, len(span.text), HF_MAX_CHARS)
+    ]
+    chunks: list[str] = []
+    for piece in pieces:
+        if chunks and len(chunks[-1]) + len(piece) < HF_MAX_CHARS:
+            chunks[-1] += " " + piece
+        else:
+            chunks.append(piece)
+    return chunks

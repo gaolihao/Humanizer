@@ -4,7 +4,7 @@
     "AI",
     "Human"
   ],
-  "dataset_csv": "C:\\Users\\justu\\.cache\\kagglehub\\datasets\\matejkore\\ai-detector-dataset\\versions\\4\\ai_detector_dataset.csv",
+  "dataset_csv": "ai_detector_dataset.csv",
   "dataset_rows_raw": 332232,
   "training_rows": 332182,
   "sample_size": null,

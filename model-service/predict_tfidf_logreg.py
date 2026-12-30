@@ -6,14 +6,17 @@ import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import joblib
-import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.multiclass import OneVsRestClassifier
 from sklearn.pipeline import Pipeline
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 PROJECT_ROOT = Path(os.environ.get("BUGPROJECT_ROOT", ".")).expanduser().resolve()
 DEFAULT_MODEL_DIR = PROJECT_ROOT / "models" / "tfidf_ovr_logreg"
@@ -72,6 +75,8 @@ def _load_training_data(
     sample_size: int | None = None,
     random_state: int = DEFAULT_RANDOM_STATE,
 ) -> tuple[pd.Series, pd.Series, Path, int]:
+    import pandas as pd  # Only training needs it; skipping it keeps the service light.
+
     csv_path = _resolve_dataset_csv(dataset_csv)
     df = pd.read_csv(csv_path)
     raw_rows = len(df)
@@ -152,7 +157,7 @@ def train_model(
     meta = {
         "model_name": "TF-IDF + OneVsRest(LogReg)",
         "labels": labels,
-        "dataset_csv": str(csv_path),
+        "dataset_csv": csv_path.name,
         "dataset_rows_raw": raw_rows,
         "training_rows": len(x_text),
         "sample_size": sample_size,
@@ -204,19 +209,27 @@ def predict_proba(text: str, model_dir: Path | str | None = None) -> Prediction:
         probability_ai: P(AI | text)
         probability_human: P(Human | text)
     """
-    global _pipe, _labels
+    return predict_proba_batch([text], model_dir=model_dir)[0]
 
+
+def predict_proba_batch(
+    texts: list[str], model_dir: Path | str | None = None
+) -> list[Prediction]:
+    """Classify several texts in one pass."""
     if _pipe is None:
         load_model(model_dir)
+    if not texts:
+        return []
 
-    probs = _pipe.predict_proba([str(text)])[0]
-    classes = list(getattr(_pipe, "classes_", _labels))
-    by_label = {str(cls): float(prob) for cls, prob in zip(classes, probs)}
-
-    return Prediction(
-        probability_ai=by_label.get("AI", 0.0),
-        probability_human=by_label.get("Human", 0.0),
-    )
+    classes = [str(cls) for cls in getattr(_pipe, "classes_", _labels)]
+    rows = (dict(zip(classes, map(float, row))) for row in _pipe.predict_proba(list(map(str, texts))))
+    return [
+        Prediction(
+            probability_ai=row.get("AI", 0.0),
+            probability_human=row.get("Human", 0.0),
+        )
+        for row in rows
+    ]
 
 
 def main() -> None:
