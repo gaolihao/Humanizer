@@ -1,16 +1,13 @@
-# React + Vite
+# Humanizer client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React chat UI for [Humanizer](../README.md), built with Vite and Redux Toolkit.
 
-Currently, two official plugins are available:
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Start the app at http://localhost:5173 (needs the API server) |
+| `npx vite --mode demo` | Run the recorded demo, no servers needed |
+| `npm run build` | Build for production |
+| `npm run lint` | Check the code with Oxlint |
+| `npm run storybook` | Browse the components at http://localhost:6006 |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Set `VITE_API_URL` in `.env` if the API server isn't at `http://localhost:3000`.

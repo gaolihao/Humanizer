@@ -1,8 +1,8 @@
-fastapi>=0.115.0
-uvicorn[standard]>=0.32.0
+fastapi>=0.115.0,<1
+uvicorn[standard]>=0.32.0,<1
 # Must match the version that saved models/tfidf_ovr_logreg/pipeline.joblib
 scikit-learn==1.8.0
-joblib
-pandas
-python-dotenv>=1.0.0
-huggingface_hub>=0.26.0
+joblib<2
+pandas<4
+python-dotenv>=1.0.0,<2
+huggingface_hub>=0.26.0,<3
