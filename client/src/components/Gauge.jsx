@@ -1,40 +1,25 @@
-export default function Gauge({ value, size = 'md' }) {
+/** AI-likelihood as a big number and a bar. `before` adds the score it started from. */
+export default function Gauge({ value, before = null }) {
   const hasValue = value !== null;
   const percent = hasValue ? Math.min(100, Math.max(0, value)) : 0;
-  const radius = 70;
-  const stroke = 14;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (percent / 100) * circumference;
-  const center = 100;
 
   return (
-    <div className={`gauge gauge-${size}`}>
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <circle
-          cx={center}
-          cy={center}
-          r={radius}
-          fill="none"
-          stroke="#e2e8f0"
-          strokeWidth={stroke}
-        />
-        {hasValue && (
-          <circle
-            cx={center}
-            cy={center}
-            r={radius}
-            fill="none"
-            stroke="#7c3aed"
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            transform={`rotate(-90 ${center} ${center})`}
-            className="gauge-fill"
-          />
+    <div className="gauge">
+      <div className="gauge-value">
+        {hasValue ? (
+          <span>{percent}%</span>
+        ) : (
+          <span className="gauge-empty">?</span>
         )}
-      </svg>
-      <span className="gauge-value">{hasValue ? `${percent}%` : '—%'}</span>
+        {before !== null && (
+          <span className="gauge-before" aria-label={`was ${before}%`}>
+            {before}%
+          </span>
+        )}
+      </div>
+      <div className="gauge-track" aria-hidden="true">
+        <div className="gauge-fill" style={{ width: `${percent}%` }} />
+      </div>
     </div>
   );
 }

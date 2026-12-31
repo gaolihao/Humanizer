@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const LABELS = { idle: 'Copy', copied: 'Copied', failed: 'Copy failed' };
+const LABELS = { idle: 'Copy text', copied: 'Copied', failed: 'Copy failed' };
 
 export default function CopyButton({ text }) {
   const [state, setState] = useState('idle');
@@ -21,7 +21,7 @@ export default function CopyButton({ text }) {
   };
 
   return (
-    <button type="button" className="link-btn copy-btn" onClick={copy} aria-live="polite">
+    <button type="button" className="text-btn" onClick={copy} aria-live="polite">
       {LABELS[state]}
     </button>
   );

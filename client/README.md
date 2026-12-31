@@ -1,6 +1,6 @@
 # Humanizer client
 
-The React chat UI for [Humanizer](../README.md), built with Vite and Redux Toolkit.
+The React UI for [Humanizer](../README.md), built with Vite and Redux Toolkit.
 
 | Command | What it does |
 |---------|--------------|

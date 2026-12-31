@@ -21,7 +21,7 @@ npx vite --mode demo
 ## Architecture
 
 ```
-client (React chat UI)
+client (React UI)
     ↓  POST /humanize/turn      (stepwise humanize + confirmations)
     ↓  POST /humanize/analyze   (one-shot humanize)
     ↓  POST /detection           (single score; still available)
@@ -39,7 +39,7 @@ model-service (FastAPI)
 Humanizer/
 ├── client/                 # React frontend
 │   └── src/
-│       ├── components/     # UI (chat analysis bubble, Gauge, etc.)
+│       ├── components/     # UI (marked-up document, score, sentence detail)
 │       └── store/          # Redux store + detection async thunk
 ├── server/                 # Express API
 │   ├── src/

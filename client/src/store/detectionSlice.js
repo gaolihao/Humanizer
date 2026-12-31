@@ -10,11 +10,11 @@ function toPercent(score) {
 function mapSections(sections = []) {
   return sections.map((section) => ({
     id: section.id,
-    excerpt: section.excerpt,
+    start: section.start,
+    end: section.end,
     aiScore: typeof section.score === 'number' ? toPercent(section.score) : null,
     flagged: Boolean(section.flagged),
     rewrittenText: section.rewrittenText ?? null,
-    rewrittenExcerpt: section.rewrittenExcerpt ?? null,
     rewrittenScore:
       typeof section.rewrittenScore === 'number'
         ? toPercent(section.rewrittenScore)
