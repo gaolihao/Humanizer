@@ -240,6 +240,10 @@ npm run storybook
 - **Model:** scikit-learn (TF-IDF + OneVsRest Logistic Regression), FastAPI, uvicorn — model from [AI-Detector-ML](https://github.com/gaolihao/AI-Detector-ML)
 - **CI:** GitHub Actions (server, client and model service)
 
+## Licence
+
+[MIT](LICENSE)
+
 ---
 
 This project was built with the assistance of [Cursor](https://cursor.com).
