@@ -10,7 +10,7 @@ import { humanizeTurn, clearSession } from './store/detectionSlice';
 import './App.css';
 
 const MAX_TEXT_CHARS = 20000;
-const REPO_URL = 'https://github.com/gaolihao/Humanizer';
+const REPO_URL = 'https://github.com/gaolihao/ai-text-revision-app';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -70,7 +70,7 @@ function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand">Humanizer</span>
+        <span className="brand">AI Text Revision</span>
         <a href={REPO_URL}>Code on GitHub</a>
       </header>
 

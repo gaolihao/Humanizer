@@ -1,6 +1,6 @@
-# Humanizer client
+# AI Text Revision client
 
-The React UI for [Humanizer](../README.md), built with Vite and Redux Toolkit.
+The React UI for [AI Text Revision App](../README.md), built with Vite and Redux Toolkit.
 
 | Command | What it does |
 |---------|--------------|

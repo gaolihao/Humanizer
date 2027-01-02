@@ -1,12 +1,12 @@
-# Humanizer
+# AI Text Revision App
 
 A full-stack app that turns AI-sounding text into a more natural draft. The UI walks you **step by step with confirmations**: split into **sentences** → score each with an AI-vs-human detector (Hugging Face Inference when `HF_TOKEN` is set, otherwise TF-IDF) → humanize only sentences ≥60% AI-likelihood → stitch the document back.
 
-The detection model (`models/tfidf_ovr_logreg/pipeline.joblib`) comes from [AI-Detector-ML](https://github.com/gaolihao/AI-Detector-ML) by [gaolihao](https://github.com/gaolihao).
+The detection model (`models/tfidf_ovr_logreg/pipeline.joblib`) comes from [ai-text-classifier](https://github.com/gaolihao/ai-text-classifier) by [gaolihao](https://github.com/gaolihao).
 
 ## Demo
 
-**[Open the live demo](https://gaolihao.github.io/Humanizer/)** (free, no sign-in). It runs one sample text. The rewrites are prepared examples, not live AI output; the scores are real results recorded from this project's TF-IDF detector.
+**[Open the live demo](https://gaolihao.github.io/ai-text-revision-app/)** (free, no sign-in). It runs one sample text. The rewrites are prepared examples, not live AI output; the scores are real results recorded from this project's TF-IDF detector.
 
 To run the demo locally:
 
@@ -36,7 +36,7 @@ model-service (FastAPI)
 ## Project structure
 
 ```
-Humanizer/
+ai-text-revision-app/
 ├── client/                 # React frontend
 │   └── src/
 │       ├── components/     # UI (marked-up document, score, sentence detail)
@@ -213,7 +213,7 @@ GitHub Actions runs the server tests, the client lint and build, and the model s
 
 ## Train the TF-IDF model (optional)
 
-The training pipeline in this repo is adapted from [AI-Detector-ML](https://github.com/gaolihao/AI-Detector-ML). To retrain locally:
+The training pipeline in this repo is adapted from [ai-text-classifier](https://github.com/gaolihao/ai-text-classifier). To retrain locally:
 
 ```bash
 cd model-service
@@ -237,7 +237,7 @@ npm run storybook
 
 - **Frontend:** React, Vite, Redux Toolkit, react-redux
 - **API:** Express, CORS, Supertest
-- **Model:** scikit-learn (TF-IDF + OneVsRest Logistic Regression), FastAPI, uvicorn — model from [AI-Detector-ML](https://github.com/gaolihao/AI-Detector-ML)
+- **Model:** scikit-learn (TF-IDF + OneVsRest Logistic Regression), FastAPI, uvicorn — model from [ai-text-classifier](https://github.com/gaolihao/ai-text-classifier)
 - **CI:** GitHub Actions (server, client and model service)
 
 ## Licence
