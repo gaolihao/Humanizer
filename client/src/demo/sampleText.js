@@ -2,4 +2,4 @@ export const SAMPLE_TEXT = `Artificial intelligence has transformed the way we c
 
 Educators, publishers, and professionals who value authenticity need clearer signals than a single score. Breaking a document into sections helps reviewers see where risk concentrates.
 
-This sample includes multiple paragraphs so the humanizer can target AI-sounding sections and rewrite them to sound more natural.`;
+This sample includes multiple paragraphs so the app can target AI-sounding sections and rewrite them to sound more natural.`;

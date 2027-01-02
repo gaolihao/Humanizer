@@ -186,7 +186,7 @@ export function buildReport({
 
     if (rewrittenCount > 0) {
         lines.push(
-            `Humanized ${rewrittenCount} flagged sentence${rewrittenCount === 1 ? '' : 's'} and stitched them back into the document.`,
+            `Rewrote ${rewrittenCount} flagged sentence${rewrittenCount === 1 ? '' : 's'} and stitched them back into the document.`,
         );
     } else {
         lines.push('No sentences were rewritten.');
@@ -491,7 +491,7 @@ async function turn({ action, sessionId, text, options = {} } = {}) {
                 flagged > MAX_REWRITES
                     ? ` (up to ${MAX_REWRITES} per run, highest scores first)`
                     : '';
-            message = `${scored}. Flagged ${flagged} at ≥${thresholdPct}% AI-likelihood. Continue to humanize those${limitNote} and return the draft with before/after scores, or skip rewriting?`;
+            message = `${scored}. Flagged ${flagged} at ≥${thresholdPct}% AI-likelihood. Continue to rewrite those${limitNote} and return the draft with before/after scores, or skip rewriting?`;
         } else {
             message = `${scored}. Nothing met the ≥${thresholdPct}% flag threshold. Skip to keep the original text?`;
         }
@@ -587,7 +587,7 @@ function finishedMessage(session, rewrittenCount, failedCount) {
             : ` Before/after AI-likelihood: ${before}% → ${Math.round(session.rewrittenOverallScore * 100)}%.`;
     const failedNote =
         failedCount > 0 ? ` ${plural(failedCount)} couldn’t be rewritten.` : '';
-    return `Here’s your humanized draft (${plural(rewrittenCount)} rewritten).${scoreNote}${failedNote} Review it before you use it.`;
+    return `Here’s your revised draft (${plural(rewrittenCount)} rewritten).${scoreNote}${failedNote} Review it before you use it.`;
 }
 
 async function analyze(text, options = {}) {

@@ -1,6 +1,6 @@
 # AI Text Revision App
 
-A full-stack app that turns AI-sounding text into a more natural draft. The UI walks you **step by step with confirmations**: split into **sentences** → score each with an AI-vs-human detector (Hugging Face Inference when `HF_TOKEN` is set, otherwise TF-IDF) → humanize only sentences ≥60% AI-likelihood → stitch the document back.
+A full-stack app that scores each sentence for how AI-written it sounds, then rewrites only the ones you approve. The UI walks you **step by step with confirmations**: split into **sentences** → score each with an AI-vs-human detector (Hugging Face Inference when `HF_TOKEN` is set, otherwise TF-IDF) → rewrite only sentences ≥60% AI-likelihood → stitch the document back.
 
 The detection model (`models/tfidf_ovr_logreg/pipeline.joblib`) comes from [ai-text-classifier](https://github.com/gaolihao/ai-text-classifier) by [gaolihao](https://github.com/gaolihao).
 
@@ -22,12 +22,12 @@ npx vite --mode demo
 
 ```
 client (React UI)
-    ↓  POST /humanize/turn      (stepwise humanize + confirmations)
-    ↓  POST /humanize/analyze   (one-shot humanize)
+    ↓  POST /humanize/turn      (stepwise rewrite + confirmations)
+    ↓  POST /humanize/analyze   (one-shot rewrite)
     ↓  POST /detection           (single score; still available)
 server (Express)
     ├─ detect sentences → model-service /predict/sentences
-    └─ humanize flagged spans → Gemini or OpenAI
+    └─ rewrite flagged sentences → Gemini or OpenAI
 model-service (FastAPI)
     ├─ sentence split + HF Inference classifier (optional HF_TOKEN)
     └─ TF-IDF fallback (scikit-learn)
@@ -45,7 +45,7 @@ ai-text-revision-app/
 │   ├── src/
 │   │   ├── controllers/
 │   │   ├── routers/
-│   │   └── services/       # detection + humanize (split/detect/report)
+│   │   └── services/       # detection + rewriting (split/detect/report)
 │   └── tests/
 └── model-service/          # Python inference service
 ```
@@ -125,10 +125,10 @@ Health check.
 
 ### `POST /humanize/turn`
 
-Stepwise humanize flow with confirmation gates:
+Stepwise rewrite flow with confirmation gates:
 
 1. `action: "start"` + text → **immediately** scores each sentence and flags ≥60%
-2. `action: "confirm"` → humanize flagged spans and **return the final draft** (with before/after scores when verification is on)
+2. `action: "confirm"` → rewrite flagged sentences and **return the final draft** (with before/after scores when verification is on)
 3. Optional `action: "skip"` → return original text immediately
 4. `action: "cancel"` ends the session
 
